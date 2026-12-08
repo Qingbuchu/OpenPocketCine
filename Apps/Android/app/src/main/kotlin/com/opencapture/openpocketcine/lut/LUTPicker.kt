@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
+import com.opencapture.openpocketcine.appLutPickerCopy
 import com.opencapture.opencine.cameracontrols.LUTPicker
 import com.opencapture.opencine.cameracontrols.LutPickerCopy
 import com.opencapture.opencine.cameracontrols.MonitorLutCategory
@@ -39,13 +40,14 @@ internal fun appLutLibrary(context: Context): MonitorLutLibrary = processLutLibr
 /** Settings sheet. Same body as the assist-tray form; 50/50 stays inline. */
 @Composable
 fun LUTPicker(model: AppModel, onClose: () -> Unit) {
+    val context = LocalContext.current
     val assist = model.assist
     val status by model.session.chromeStatus.collectAsState()
     LUTPicker(
-        copy = AppLutPickerCopy,
+        copy = context.appLutPickerCopy(),
         selection = model.lutSelection,
         onSelect = model::updateLutSelection,
-        library = appLutLibrary(LocalContext.current),
+        library = appLutLibrary(context),
         onClose = onClose,
         embedded = false,
         splitComparison = assist.splitComparison,

@@ -51,6 +51,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.opencapture.openpocketcine.diagnostics.DiagnosticCenter
@@ -210,7 +211,7 @@ private fun OpenPocketCineApp(model: AppModel) {
     }
 
     MonitorAppRoot(
-        brand = MonitorLaunchBrand(R.drawable.opc_app_logo, "OpenPocketCine", Color(0xFF0E0E0E), BrandColors.ink, OpcFonts.sora),
+        brand = MonitorLaunchBrand(R.drawable.opc_app_logo, stringResource(R.string.app_name), Color(0xFF0E0E0E), BrandColors.ink, OpcFonts.sora),
         keepScreenAwake = model.keepScreenAwake,
         reports = MonitorReportsOffer(AppDiagnostics.consent, AppDiagnostics.reporting, AppDiagnostics.host.product) {
             model.privacyOpen = true
@@ -250,22 +251,18 @@ internal fun pairingWizard(
     granted: Boolean,
     needsSettings: Boolean,
     radioOn: Boolean,
+    copy: PairingWizardCopy = PairingWizardCopy.ENGLISH,
 ) = PairingWizard(
-    bodies = listOf(
-        "Turn the camera on and keep the phone nearby. Pocket and Nano both appear. Choose the one you want.",
-        "If the camera shows Approve, tap it on that camera's screen. First-time pairing can wait up to 90 seconds.",
-        "We read the camera's network over Bluetooth, then join its Wi-Fi for you.",
-        "Exposure, LUTs and scopes go live as soon as the video link is up.",
-    ),
-    approveLines = listOf("Look for an Approve / pairing prompt", "Tap it on the camera screen"),
-    joinLines = listOf("Leave the camera on. It brings up its own Wi-Fi", "On 5.8 GHz that can take about a minute; we keep trying"),
+    bodies = copy.bodies,
+    approveLines = copy.approveLines,
+    joinLines = copy.joinLines,
     label = label,
     joinedNetwork = joinedNetwork,
     vpnActive = vpnActive,
     blocker = when {
-        !granted && needsSettings -> "Open Settings"
-        !granted -> "Allow ${DiscoveryPermissions.settingsName(DiscoveryPermissions.discovery()).lowercase()}"
-        !radioOn -> "Turn Bluetooth on"
+        !granted && needsSettings -> copy.openSettings
+        !granted -> copy.allow(DiscoveryPermissions.settingsName(DiscoveryPermissions.discovery()).lowercase())
+        !radioOn -> copy.turnBluetoothOn
         else -> null
     },
 )
@@ -293,7 +290,7 @@ private fun LinkExperience(
     val phase by model.session.phaseFlow.collectAsState()
     val radioOn by model.session.radioOn.collectAsState()
     // The DJI integration declares its nearby tap (pair at once) and setup naming (none).
-    AppShell(model.shell, ShellBrand("OpenPocketCine"),
+    AppShell(model.shell, ShellBrand(stringResource(R.string.app_name)),
         ShellActions(
             diagnostics = { DiagnosticCenter.shareReport(context, model.session) },
             reportProblem = { model.problemReportOpen = true },
@@ -312,6 +309,7 @@ private fun LinkExperience(
             ),
             joinedNetwork = model.session.joinedSSID, vpnActive = LocalVPNProbe.isActive(context),
             granted = discovery.granted, needsSettings = discovery.needsSettings, radioOn = radioOn,
+            copy = pairingWizardCopy(context),
         ).flow(
             model.cameras, onDone = model.shell::endPairing, rescan = model.session::startScan,
             // A staged SIMULATED review never requests real permissions or radios; the typed

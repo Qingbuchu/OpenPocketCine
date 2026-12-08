@@ -32,7 +32,9 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import com.opencapture.openpocketcine.LiveDesign
+import com.opencapture.openpocketcine.R
 import com.opencapture.monitorui.MonitorIcon
 import com.opencapture.openpocketcine.panelGlass
 import kotlin.math.roundToInt
@@ -54,29 +56,30 @@ internal fun Modifier.settingsClickable(role: Role, enabled: Boolean = true, onC
         onClick = onClick,
     )
 
-/** One named swatch for [SettingsColorDots] (iOS `SettingsColorDots.Dot`). */
-data class SettingsColorDot(val name: String, val color: Color)
+/** One named swatch for [SettingsColorDots] (iOS `SettingsColorDots.Dot`).
+ *  `name` stays the English contract for the JVM palette test; `nameRes` is what the UI displays. */
+data class SettingsColorDot(val name: String, val color: Color, val nameRes: Int)
 
 /** iOS `SettingsPalette` - zone-scoped stripe/peaking colours; each dot shows the colour its overlay paints. */
 object SettingsPalette {
     val highlight: List<SettingsColorDot> =
         listOf(
-            SettingsColorDot("White", LiveDesign.text),
-            SettingsColorDot("Amber", LiveDesign.amber),
-            SettingsColorDot("Red", LiveDesign.rec),
+            SettingsColorDot("White", LiveDesign.text, R.string.color_white),
+            SettingsColorDot("Amber", LiveDesign.amber, R.string.color_amber),
+            SettingsColorDot("Red", LiveDesign.rec, R.string.color_red),
         )
     val midtone: List<SettingsColorDot> =
         listOf(
-            SettingsColorDot("Amber", LiveDesign.amber),
-            SettingsColorDot("Cyan", Color(0f, 0.85f, 0.9f)),
-            SettingsColorDot("Green", LiveDesign.good),
+            SettingsColorDot("Amber", LiveDesign.amber, R.string.color_amber),
+            SettingsColorDot("Cyan", Color(0f, 0.85f, 0.9f), R.string.color_cyan),
+            SettingsColorDot("Green", LiveDesign.good, R.string.color_green),
         )
     val peaking: List<SettingsColorDot> =
         listOf(
-            SettingsColorDot("White", LiveDesign.text),
-            SettingsColorDot("Blue", Color(64f / 255f, 142f / 255f, 1f)),
-            SettingsColorDot("Red", LiveDesign.rec),
-            SettingsColorDot("Green", LiveDesign.good),
+            SettingsColorDot("White", LiveDesign.text, R.string.color_white),
+            SettingsColorDot("Blue", Color(64f / 255f, 142f / 255f, 1f), R.string.color_blue),
+            SettingsColorDot("Red", LiveDesign.rec, R.string.color_red),
+            SettingsColorDot("Green", LiveDesign.good, R.string.color_green),
         )
 }
 
@@ -135,12 +138,13 @@ fun GlassPillSlider(value: Int, range: IntRange, onChange: (Int) -> Unit, modifi
 /** Floating xmark close button on a glass circle (iOS `CloseButton`, 37pt). */
 @Composable
 fun PanelCloseButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val closeLabel = stringResource(R.string.a11y_close)
     Box(
         modifier
             .size(37.dp)
             .panelGlass(CircleShape)
             .settingsClickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "Close" },
+            .semantics { contentDescription = closeLabel },
         contentAlignment = Alignment.Center,
     ) {
         MonitorIcon(

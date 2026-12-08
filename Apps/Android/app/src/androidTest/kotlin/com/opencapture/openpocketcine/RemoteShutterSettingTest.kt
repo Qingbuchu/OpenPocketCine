@@ -42,7 +42,7 @@ class RemoteShutterSettingTest {
                         model = fresh
                         activity.setContent {
                             Box(Modifier.fillMaxSize().semantics { testTagsAsResourceId = true }) {
-                                OperatorSetupScreen(fresh, fresh.operatorSetupState(), operatorSetupApp(fresh), onClose = {})
+                                OperatorSetupScreen(fresh, fresh.operatorSetupState(), operatorSetupApp(fresh, context), onClose = {})
                             }
                         }
                     }

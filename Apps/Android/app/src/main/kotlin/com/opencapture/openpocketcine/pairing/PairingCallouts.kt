@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.opencapture.openpocketcine.startupConnectionStrings
 import com.opencapture.opencine.appkit.AddSetupFlow
 import com.opencapture.opencine.appkit.AddSetupFlowView
 import com.opencapture.opencine.appkit.DiscoveryPermissions
@@ -59,6 +60,7 @@ fun SavedCamera.ssid(setup: CameraConnectionSetup): String? = when (setup) {
 fun PairingCallouts(model: AppModel, discovery: PermissionGate, onEnableBluetooth: () -> Unit) {
     val phase by model.session.phaseFlow.collectAsState()
     val radioOn by model.session.radioOn.collectAsState()
+    val startup = LocalContext.current.startupConnectionStrings()
     PairingCalloutStack(
         cameras = model.cameras,
         coreLoaded = model.coreVersion != null,
@@ -67,8 +69,8 @@ fun PairingCallouts(model: AppModel, discovery: PermissionGate, onEnableBluetoot
         discovery = discovery,
         copy = PairingCalloutCopy(
             cameraNoun = "Pocket",
-            precheck = StartupConnectionCopy.PAIRING_PRECHECK,
-            stillLooking = StartupConnectionCopy.STILL_LOOKING,
+            precheck = startup.precheck,
+            stillLooking = startup.stillLooking,
         ),
         log = DiagnosticCenter::log,
         onEnableBluetooth = onEnableBluetooth,

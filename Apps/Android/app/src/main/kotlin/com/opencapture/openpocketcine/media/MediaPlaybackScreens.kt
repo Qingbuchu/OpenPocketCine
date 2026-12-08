@@ -182,8 +182,8 @@ fun MediaPhotoViewer(model: AppModel, file: MediaFile, controller: MediaLibraryC
         // The playback page's assist bar: its tool order, this app's assist host and the native
         // still look (peaking, false colour, zebra on the still itself).
         usageStore = remember(context) { OperatorPrefs.assistToolUsagePreferences(context) },
-        assists = remember { com.opencapture.opencine.cameracontrols.MonitorOperatorAssistSource(
-            com.opencapture.openpocketcine.assists.AppAssistHost, null, {}, null) },
+        assists = remember(context) { com.opencapture.opencine.cameracontrols.MonitorOperatorAssistSource(
+            com.opencapture.openpocketcine.assists.appAssistHost(context), null, {}, null) },
         stillLook = remember { com.opencapture.opencine.appkitnative.MonitorBitmapStillLook() })
 }
 

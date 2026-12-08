@@ -60,7 +60,7 @@ class SettingsMediaCacheTest {
                 var source: MonitorSettingsCacheSource? = null
                 scenario.onActivity { activity ->
                     model = AppModel(context)
-                    val app = operatorSetupApp(model!!)
+                    val app = operatorSetupApp(model!!, context)
                     activity.setContent { source = requireNotNull(app.cacheSource)(context) }
                 }
                 val deadline = SystemClock.uptimeMillis() + 5_000

@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import android.content.Context
 import com.opencapture.opencine.cameracontrols.OperatorAppInformation
 import com.opencapture.opencine.cameracontrols.OperatorDiagnostics
 import com.opencapture.opencine.cameracontrols.OperatorHelpCopy
@@ -14,7 +16,7 @@ import com.opencapture.opencine.cameracontrols.OperatorLinkSample
 import com.opencapture.opencine.cameracontrols.OperatorSetupApp
 import com.opencapture.opencine.cameracontrols.OperatorSetupState
 import com.opencapture.opencine.cameracontrols.formatAppVersion
-import com.opencapture.openpocketcine.assists.AppAssistHost
+import com.opencapture.openpocketcine.assists.appAssistHost
 import com.opencapture.openpocketcine.diagnostics.AppDiagnostics
 import com.opencapture.openpocketcine.diagnostics.DiagnosticCenter
 import com.opencapture.opencine.runtime.MonitorGlesUpscaler
@@ -53,11 +55,11 @@ internal fun AppModel.operatorSetupState(): OperatorSetupState {
 }
 
 /** Pocket's copy, links, stores and pages, as on main. */
-internal fun operatorSetupApp(model: AppModel) = OperatorSetupApp(
-    wordmark = "OPENPOCKETCINE",
+internal fun operatorSetupApp(model: AppModel, appContext: Context) = OperatorSetupApp(
+    wordmark = appContext.getString(R.string.startup_wordmark),
     help = SettingsHelpCopy,
     prefs = OperatorPrefs,
-    assistHost = AppAssistHost,
+    assistHost = appAssistHost(appContext),
     upscalers = MonitorGlesUpscaler.supported.map { it.label },
     upscaler = { OperatorPrefs.feedUpscaler(it).label },
     setUpscaler = { context, label -> OperatorPrefs.setFeedUpscaler(context, MonitorGlesUpscaler.fromStored(label)) },
@@ -67,10 +69,10 @@ internal fun operatorSetupApp(model: AppModel) = OperatorSetupApp(
             session.videoPackets, session.hasVideoFormat)
     },
     information = OperatorAppInformation(
-        theme = "DJI Black", themeHelp = SettingsHelpCopy.THEME,
-        protocol = "DUML / BLE + Wi-Fi", protocolHelp = SettingsHelpCopy.PROTOCOL,
+        theme = appContext.getString(R.string.setup_theme), themeHelp = SettingsHelpCopy.THEME,
+        protocol = appContext.getString(R.string.setup_protocol), protocolHelp = appContext.getString(R.string.setup_protocol_help),
         version = formatAppVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE.toLong()),
-        versionHelp = SettingsHelpCopy.APP_VERSION, termsHelp = "How you can use OpenPocketCine.",
+        versionHelp = SettingsHelpCopy.APP_VERSION, termsHelp = appContext.getString(R.string.setup_terms_help),
     ),
     sourceUrl = OpenPocketCineLinks.SOURCE,
     diagnostics = OperatorDiagnostics(
@@ -92,9 +94,10 @@ internal fun operatorSetupApp(model: AppModel) = OperatorSetupApp(
 
 @Composable
 fun OperatorSetupScreen(model: AppModel, onClose: () -> Unit) {
+    val context = LocalContext.current
     CompositionLocalProvider(LocalMonitorGlass provides null) {
         com.opencapture.opencine.cameracontrols.OperatorSetupScreen(
-            model, model.operatorSetupState(), remember(model) { operatorSetupApp(model) }, onClose)
+            model, model.operatorSetupState(), remember(model) { operatorSetupApp(model, context) }, onClose)
     }
 }
 

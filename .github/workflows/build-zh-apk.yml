@@ -1,0 +1,74 @@
+name: Localized APK (zh-CN)
+
+# Manual APK build for a fork that carries the zh-CN localization.
+# Actions -> "Localized APK (zh-CN)" -> Run workflow -> pick the branch with
+# the localization changes -> download the artifact.
+#
+# Mirrors the Android job in ci.yml. Differences: it runs on ubuntu-24.04
+# (the Swift 6.3.3 Android SDK needs libxml2.so.2, absent on ubuntu-latest /
+# 26.04) and it uploads the assembled APK as an artifact.
+on:
+  workflow_dispatch:
+    inputs:
+      gradle_tasks:
+        description: Gradle task(s) to run
+        required: true
+        default: ":app:assembleDebug"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-apk:
+    name: Build zh-CN debug APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+      # The pinned sibling platform repo (opencine-pins.txt): every shared
+      # Android module plus the Swift sources that :app:stageSwiftCore links.
+      - name: Check out pinned OpenCine next to the repository
+        run: scripts/checkout-opencine.sh
+
+      # Swift Android SDK sysroot needs NDK 27, even though the app pins NDK 28.
+      - name: Set up Android NDK 27
+        uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779 # v1.6.0
+        with:
+          ndk-version: r27c
+          link-to-sdk: true
+
+      - name: Install Swift 6.3.3 Android SDK
+        run: ./scripts/ci-install-swift-android.sh
+
+      - name: Assemble APK
+        working-directory: Apps/Android
+        env:
+          SWIFT_ANDROID_SDK_ID: swift-6.3.3-RELEASE_android
+          TASKS: ${{ inputs.gradle_tasks }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$TASKS" =~ ^[A-Za-z0-9:_.\ -]+$ ]]; then
+            echo "::error::invalid gradle task string"
+            exit 1
+          fi
+          read -ra args <<< "$TASKS"
+          ./gradlew "${args[@]}"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: openpocketcine-zh-CN-debug
+          path: Apps/Android/app/build/outputs/apk/**/*.apk
+          retention-days: 30
+          if-no-files-found: error

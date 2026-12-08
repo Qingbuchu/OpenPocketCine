@@ -14,6 +14,8 @@ import com.opencapture.opencine.vocabulary.storageReadout
 import com.opencapture.opencine.media.storageReadout
 import com.opencapture.opencine.core.StorageStatus
 import com.opencapture.opencine.vocabulary.VideoResolution
+import com.opencapture.openpocketcine.TileReadoutCopy
+import com.opencapture.openpocketcine.tileReadoutCopy
 
 /** Display values come from the existing throttled tile status; no telemetry polling. */
 internal data class MultiviewTileReadouts(
@@ -36,6 +38,7 @@ internal fun multiviewTileReadouts(
     power: PowerStatus,
     colorFamily: String = "pocket",
     storage: StorageStatus? = null,
+    copy: TileReadoutCopy = TileReadoutCopy.ENGLISH,
 ): MultiviewTileReadouts {
     val elapsed = settings.recordElapsedSec.coerceAtLeast(0)
     // As iOS: the last reported observation is shown even when status is stale.
@@ -54,19 +57,20 @@ internal fun multiviewTileReadouts(
         recording = recording, isRecording = recordingObservation == true,
         format = "$resolution $fps · $color",
         recovery = when {
-            failure != null -> "Connection needs attention"
-            recovering -> "Restoring picture…"
-            !hasPicture -> "Waiting for picture…"
+            failure != null -> copy.connectionAttention
+            recovering -> copy.restoringPicture
+            !hasPicture -> copy.waitingPicture
             else -> null
         },
     )
 }
 
-internal fun multiviewExposureReadouts(settings: CameraStatus): List<Pair<String, String>> = listOf(
+internal fun multiviewExposureReadouts(settings: CameraStatus,
+    copy: TileReadoutCopy = TileReadoutCopy.ENGLISH): List<Pair<String, String>> = listOf(
     "ISO" to if (settings.iso > 0) settings.iso.toString() else "—",
     "SHUTTER" to if (settings.shutterDenom > 0) "1/${settings.shutterDenom}" else "—",
     "WB" to when {
-        settings.wbMode == CameraCommands.WB_AUTO -> "Auto"
+        settings.wbMode == CameraCommands.WB_AUTO -> copy.wbAuto
         settings.wbMode < 0 -> "—"
         settings.wbKelvin > 0 -> "${settings.wbKelvin}K"
         else -> "—"
@@ -75,22 +79,25 @@ internal fun multiviewExposureReadouts(settings: CameraStatus): List<Pair<String
 )
 
 /** The program readouts and Grid's in-tile row. */
-internal fun multiviewStageReadouts(settings: CameraStatus): List<MultiviewReadout> =
-    multiviewExposureReadouts(settings).map { (title, value) -> MultiviewReadout(title, value) }
+internal fun multiviewStageReadouts(settings: CameraStatus,
+    copy: TileReadoutCopy = TileReadoutCopy.ENGLISH): List<MultiviewReadout> =
+    multiviewExposureReadouts(settings, copy).map { (title, value) -> MultiviewReadout(title, value) }
 
 /** Pocket's camera readings for one slot, null while it is empty; the shared stage tile adds its own. */
 internal fun MultiviewSession.tileReadings(index: Int): MultiviewTileReadings? {
     val tile = tiles[index]
     val camera = tile.camera ?: return null
     val power = tile.control.current.power
+    val copy = app.tileReadoutCopy()
     val readouts = multiviewTileReadouts(
         index, camera.name, camera.model.name, tile.settings, tile.timecodeReadout,
         tile.recordingObservation?.first, tile.recordingBusy, tile.recovering, tile.hasPicture, tile.failureMessage,
         power = power, colorFamily = camera.model.family, storage = tile.control.snapshots.value.storage,
+        copy = copy,
     )
     return MultiviewTileReadings(
         name = camera.name, model = camera.model.name, format = readouts.format, storage = readouts.storage,
-        timecode = tile.timecodeReadout, readouts = multiviewStageReadouts(tile.settings),
+        timecode = tile.timecodeReadout, readouts = multiviewStageReadouts(tile.settings, copy),
         recordingSeconds = tile.settings.recordElapsedSec.coerceAtLeast(0), power = power,
         hasPicture = tile.hasPicture,
     )

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    简体中文（zh-rCN）。品牌名、协议名与 HUD 缩写已在 values/strings.xml 中标记
+    translatable="false"，无需在此重复；其余文案与默认英文资源一一对应。
+-->
+<resources>
+    <!-- 配对向导 -->
+    <string name="pair_body_camera_on">打开相机并把手机放在附近，Pocket 和 Nano 都会出现，选择你要连接的那一台。</string>
+    <string name="pair_body_approve">如果相机屏幕出现「允许 / 配对」提示，请在相机上点按确认。首次配对最多可能需要等待 90 秒。</string>
+    <string name="pair_body_wifi">我们会通过蓝牙读取相机的网络信息，然后自动为你连接它的 Wi-Fi。</string>
+    <string name="pair_body_live">视频链路建立后，曝光、LUT 与示波器便会实时生效。</string>
+    <string name="pair_approve_prompt">留意相机上的「允许 / 配对」提示</string>
+    <string name="pair_approve_tap">在相机屏幕上点按确认</string>
+    <string name="pair_join_camera_on">保持相机开启，它会自动建立自己的 Wi-Fi</string>
+    <string name="pair_join_58ghz">在 5.8 GHz 频段下约需一分钟，我们会持续重试</string>
+    <string name="pair_blocker_open_settings">打开设置</string>
+    <string name="pair_blocker_allow">允许 %1$s</string>
+    <string name="pair_blocker_bluetooth">开启蓝牙</string>
+
+    <!-- 启动 / 配对提示，%1$s 为 OpenCine 提供的厂商应用提示 -->
+    <string name="startup_pairing_precheck">配对前，请关闭 DJI Frame Tap 并强制退出 DJI Mimo。</string>
+    <string name="startup_still_looking">%1$s 请确认相机已开机并完成激活，然后靠近一些。</string>
+
+    <!-- 附近相机卡片，前导分隔符在代码中拼接 -->
+    <string name="nearby_unverified_suffix">· 未验证</string>
+    <string name="nearby_needs_approval">需要在相机上确认配对</string>
+
+    <!-- LUT 选择器 -->
+    <string name="lut_custom_hint">导入的风格会显示在这里；自动模式仍使用内置或 DJI 风格。</string>
+    <string name="lut_no_look_caption">当前色彩 / 相机没有匹配的风格</string>
+    <string name="lut_official_cube_caption">DJI 官方 Rec.709 cube</string>
+    <string name="lut_camera_looks_caption">适用于当前色彩 / 相机的 DJI 官方风格</string>
+
+    <!-- 操作者设置 / 关于 -->
+    <string name="setup_protocol_help">相机控制通过蓝牙与相机 Wi-Fi 使用 DUML 协议通信，未内置也不依赖 DJI SDK。</string>
+    <string name="setup_terms_help">你可以如何使用 OpenPocketCine。</string>
+
+    <!-- 设置调色板颜色名 -->
+    <string name="color_white">白色</string>
+    <string name="color_amber">琥珀色</string>
+    <string name="color_red">红色</string>
+    <string name="color_cyan">青色</string>
+    <string name="color_green">绿色</string>
+    <string name="color_blue">蓝色</string>
+
+    <!-- 无障碍 -->
+    <string name="a11y_close">关闭</string>
+
+    <!-- 拍摄控制 -->
+    <string name="capture_setting_unavailable">当前设置不可用</string>
+    <string name="capture_audio_channel">声道</string>
+    <string name="capture_audio_wind">降风噪</string>
+    <string name="capture_audio_direction">指向性</string>
+    <string name="capture_audio_vocal">人声增强</string>
+    <string name="capture_audio_refused">音频控制被拒绝</string>
+
+    <!-- 多视图 -->
+    <string name="multiview_connection_attention">连接需要检查</string>
+    <string name="multiview_restoring_picture">正在恢复画面…</string>
+    <string name="multiview_waiting_picture">等待画面…</string>
+    <string name="multiview_wb_auto">自动</string>
+    <string name="multiview_identity_failed">当前网络无法识别所选相机。</string>
+    <string name="multiview_could_not_connect">无法连接</string>
+    <string name="multiview_camera_default">相机</string>
+    <string name="multiview_camera_preview">%1$s 预览</string>
+</resources>

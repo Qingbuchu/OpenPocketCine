@@ -93,7 +93,7 @@ class AppModel(
     connectPort: (DjiCameraSession) -> DjiConnectPort = { it },
     val reviewLaunch: com.opencapture.monitorui.ReviewLaunch? = null,
 ) : GamepadHost, GimbalChromeHost, CaptureSheetHost, OperatorSetupModel, AutoCloseable {
-    private val appContext = context.applicationContext
+    internal val appContext = context.applicationContext
     /** One actual cache root/lifetime shared by gallery IO and operator settings. */
     val mediaCacheRoot = com.opencapture.opencine.appkit.MonitorMediaCacheRoot(
         java.io.File(appContext.noBackupFilesDir, "OpenPocketCine/media"))
@@ -153,7 +153,8 @@ class AppModel(
                     integration,
                     IntegrationSlots(
                         addSetup = { camera, done -> addSetupFlow(this, camera, done) },
-                        nearbyCard = { camera -> nearbyCard(camera, port.found.value.firstOrNull { it.id == camera.id }) },
+                        nearbyCard = { camera -> nearbyCard(camera, port.found.value.firstOrNull { it.id == camera.id },
+                            appContext.nearbyCardCopyStrings()) },
                     ),
                 ),
             )
@@ -732,14 +733,15 @@ class AppModel(
          * A nearby camera as the cameras and pair pages have always shown it (main's
          * `NearbyCameraRow`): Pocket or Nano by name, unverified bodies marked.
          */
-        fun nearbyCard(camera: NearbyCamera, found: FoundCamera?): NearbyCardCopy {
+        fun nearbyCard(camera: NearbyCamera, found: FoundCamera?,
+            copy: NearbyCardCopyStrings = NearbyCardCopyStrings.ENGLISH): NearbyCardCopy {
             val name = found?.name ?: camera.name
             val model = found?.model?.name ?: camera.model ?: camera.name
             return NearbyCardCopy(
                 FoundCameraIdentity.listTitle(name, model),
                 FoundCameraIdentity.listSubtitle(name, model, found?.model?.family ?: "other") +
-                    if (found?.model?.verified == false) " · unverified" else "",
-                "Needs approval on the camera",
+                    if (found?.model?.verified == false) " " + copy.unverifiedSuffix else "",
+                copy.needsApproval,
             )
         }
         /** The records every earlier build reads, kept mirrored (SHELL-02 D11). */

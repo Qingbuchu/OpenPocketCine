@@ -1,5 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Operator-visible copy owned by this repository.
+
+    English is the default locale here; Simplified Chinese lives in values-zh-rCN/.
+    Brand names, protocol names and HUD abbreviations are marked translatable="false"
+    so lint does not ask every locale to duplicate them.
+-->
 <resources>
-    <string name="app_name">OpenPocketCine</string>
-    <string name="startup_wordmark">OPENPOCKETCINE</string>
+    <!-- Brand: never translated. -->
+    <string name="app_name" translatable="false">OpenPocketCine</string>
+    <string name="startup_wordmark" translatable="false">OPENPOCKETCINE</string>
+
+    <!-- Pairing wizard (MainActivity.pairingWizard). -->
+    <string name="pair_body_camera_on">Turn the camera on and keep the phone nearby. Pocket and Nano both appear. Choose the one you want.</string>
+    <string name="pair_body_approve">If the camera shows Approve, tap it on that camera\'s screen. First-time pairing can wait up to 90 seconds.</string>
+    <string name="pair_body_wifi">We read the camera\'s network over Bluetooth, then join its Wi-Fi for you.</string>
+    <string name="pair_body_live">Exposure, LUTs and scopes go live as soon as the video link is up.</string>
+    <string name="pair_approve_prompt">Look for an Approve / pairing prompt</string>
+    <string name="pair_approve_tap">Tap it on the camera screen</string>
+    <string name="pair_join_camera_on">Leave the camera on. It brings up its own Wi-Fi</string>
+    <string name="pair_join_58ghz">On 5.8 GHz that can take about a minute; we keep trying</string>
+    <string name="pair_blocker_open_settings">Open Settings</string>
+    <string name="pair_blocker_allow">Allow %1$s</string>
+    <string name="pair_blocker_bluetooth">Turn Bluetooth on</string>
+
+    <!-- Startup / pairing callouts. %1$s is the vendor-app tip from OpenCine. -->
+    <string name="startup_pairing_precheck">Before pairing, turn off DJI Frame Tap and force quit DJI Mimo.</string>
+    <string name="startup_still_looking">%1$s Make sure the camera is on and activated, then move closer.</string>
+
+    <!-- Nearby camera card. The leading separator is added in code. -->
+    <string name="nearby_unverified_suffix">· unverified</string>
+    <string name="nearby_needs_approval">Needs approval on the camera</string>
+
+    <!-- LUT picker. -->
+    <string name="lut_camera_tab" translatable="false">DJI</string>
+    <string name="lut_custom_hint">Imported looks land here. Auto stays on Built-in or DJI.</string>
+    <string name="lut_no_look_caption">No matching look for this color / camera</string>
+    <string name="lut_official_cube_caption">Official DJI Rec.709 cube</string>
+    <string name="lut_camera_looks_caption">Official DJI looks for this color / camera</string>
+
+    <!-- Operator setup / about. -->
+    <string name="setup_theme" translatable="false">DJI Black</string>
+    <string name="setup_protocol" translatable="false">DUML / BLE + Wi-Fi</string>
+    <string name="setup_protocol_help">Camera control speaks DUML over Bluetooth and the camera\'s Wi-Fi. No DJI SDK is bundled or required.</string>
+    <string name="setup_terms_help">How you can use OpenPocketCine.</string>
+
+    <!-- Settings palette swatch names. -->
+    <string name="color_white">White</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_red">Red</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_green">Green</string>
+    <string name="color_blue">Blue</string>
+
+    <!-- Accessibility. -->
+    <string name="a11y_close">Close</string>
+
+    <!-- Capture controls. FOCUS is a HUD abbreviation and stays as-is in every locale. -->
+    <string name="capture_setting_unavailable">Setting not available</string>
+    <string name="capture_focus_label" translatable="false">FOCUS %1$s</string>
+    <string name="capture_audio_channel">Channel</string>
+    <string name="capture_audio_wind">Wind</string>
+    <string name="capture_audio_direction">Direction</string>
+    <string name="capture_audio_vocal">Vocal</string>
+    <string name="capture_audio_refused">Audio control refused</string>
+
+    <!-- Multiview. -->
+    <string name="multiview_connection_attention">Connection needs attention</string>
+    <string name="multiview_restoring_picture">Restoring picture…</string>
+    <string name="multiview_waiting_picture">Waiting for picture…</string>
+    <string name="multiview_wb_auto">Auto</string>
+    <string name="multiview_identity_failed">This network connection did not identify the selected camera.</string>
+    <string name="multiview_could_not_connect">Could not connect</string>
+    <string name="multiview_camera_default">Camera</string>
+    <string name="multiview_camera_preview">%1$s preview</string>
 </resources>

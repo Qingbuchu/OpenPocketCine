@@ -146,7 +146,7 @@ class MultiviewSession(
     private val networkStore: MultiviewNetworkStore = MultiviewNetworkStore(context),
     private val resetCamera: (suspend (MultiviewStageJournal.Camera) -> Boolean)? = null,
 ) {
-    private val app = context.applicationContext
+    internal val app = context.applicationContext
 
     /** Nested, not inner: Compose needs stability metadata on this type (an inner class has none). */
     class Tile(
@@ -511,7 +511,7 @@ class MultiviewSession(
             }
             val proven = reply?.payload
             if (proven == null || (expecting != null && !proven.contentEquals(expecting))) {
-                throw MultiviewFailure.Message("This network connection did not identify the selected camera.")
+                throw MultiviewFailure.Message(app.getString(com.opencapture.openpocketcine.R.string.multiview_identity_failed))
             }
             return proven
         }
@@ -736,7 +736,7 @@ class MultiviewSession(
             ),
             scope = scope,
             budget = MultiviewQualificationPolicy.budget,
-            failureMessage = { it.message ?: "Could not connect" },
+            failureMessage = { it.message ?: app.getString(com.opencapture.openpocketcine.R.string.multiview_could_not_connect) },
             // Android probes 24 hosts at a time (the handbook's number; iOS 64).
             probeWidth = 24,
             clock = SystemClock::elapsedRealtime,
