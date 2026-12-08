@@ -57,13 +57,23 @@ jobs:
           SWIFT_ANDROID_SDK_ID: swift-6.3.3-RELEASE_android
           TASKS: ${{ inputs.gradle_tasks }}
         run: |
-          set -euo pipefail
+          set -uo pipefail
           if [[ ! "$TASKS" =~ ^[A-Za-z0-9:_.\ -]+$ ]]; then
             echo "::error::invalid gradle task string"
             exit 1
           fi
           read -ra args <<< "$TASKS"
-          ./gradlew "${args[@]}"
+          log="$RUNNER_TEMP/gradle.log"
+          ./gradlew "${args[@]}" 2>&1 | tee "$log"
+          status=${PIPESTATUS[0]}
+          # Compiler and Gradle errors become annotations: readable through the checks
+          # API without downloading the raw log.
+          if [ "$status" -ne 0 ]; then
+            grep -E '^(e: |FAILURE:|Execution failed for task |\* What went wrong|error:)' "$log" \
+              | head -40 | while IFS= read -r line; do echo "::error::${line}"; done
+            echo "::error::gradle exited with ${status}"
+          fi
+          exit "$status"
 
       - name: Upload APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

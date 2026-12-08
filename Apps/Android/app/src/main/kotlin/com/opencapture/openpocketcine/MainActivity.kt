@@ -309,7 +309,7 @@ private fun LinkExperience(
             ),
             joinedNetwork = model.session.joinedSSID, vpnActive = LocalVPNProbe.isActive(context),
             granted = discovery.granted, needsSettings = discovery.needsSettings, radioOn = radioOn,
-            copy = pairingWizardCopy(context),
+            copy = context.pairingWizardCopy(),
         ).flow(
             model.cameras, onDone = model.shell::endPairing, rescan = model.session::startScan,
             // A staged SIMULATED review never requests real permissions or radios; the typed
