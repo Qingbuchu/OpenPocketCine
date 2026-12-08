@@ -17,7 +17,7 @@ import com.opencapture.opencine.vocabulary.LutCatalog
  * Brand names, protocol names and HUD abbreviations (DJI, DUML, LUT, ISO, WB,
  * FOCUS, SHUTTER, Rec.709, OpenPocketCine) are deliberately left untranslated.
  */
-internal data class PairingWizardCopy(
+data class PairingWizardCopy(
     val bodies: List<String>,
     val approveLines: List<String>,
     val joinLines: List<String>,
@@ -61,7 +61,7 @@ internal fun Context.pairingWizardCopy(): PairingWizardCopy = PairingWizardCopy(
 )
 
 /** The suffix and approval line on a nearby-camera row. */
-internal data class NearbyCardCopyStrings(val unverifiedSuffix: String, val needsApproval: String) {
+data class NearbyCardCopyStrings(val unverifiedSuffix: String, val needsApproval: String) {
     companion object {
         val ENGLISH = NearbyCardCopyStrings("· unverified", "Needs approval on the camera")
     }
@@ -73,7 +73,7 @@ internal fun Context.nearbyCardCopyStrings(): NearbyCardCopyStrings = NearbyCard
 )
 
 /** Connection prompts shown on the pairing callouts. */
-internal data class StartupConnectionStrings(val precheck: String, val stillLooking: String)
+data class StartupConnectionStrings(val precheck: String, val stillLooking: String)
 
 internal fun Context.startupConnectionStrings(): StartupConnectionStrings = StartupConnectionStrings(
     getString(R.string.startup_pairing_precheck),
@@ -81,7 +81,7 @@ internal fun Context.startupConnectionStrings(): StartupConnectionStrings = Star
 )
 
 /** Recovery / white-balance lines on a multiview tile. */
-internal data class TileReadoutCopy(
+data class TileReadoutCopy(
     val connectionAttention: String,
     val restoringPicture: String,
     val waitingPicture: String,

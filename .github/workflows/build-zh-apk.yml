@@ -72,11 +72,18 @@ jobs:
           set -e
           cat "$log"
           if [ "$status" -ne 0 ]; then
+            # A failing grep must not trip pipefail and skip the report below.
+            set +o pipefail
+            # Mirror every compiler/Gradle error line into a check-run annotation:
+            # the checks API then exposes it without downloading the raw log.
+            grep -nE 'e: |error:|FAILURE:|What went wrong|Execution failed|Caused by:|FAILED|Unresolved|Exception|EXPOSED_|Kotlin compiler|Location:' "$log" | tail -60 \
+              | sed -e 's/%/%25/g' -e 's/\r/%0D/g' \
+              | while IFS= read -r line; do echo "::error::$line"; done
             {
               echo "### Gradle failed (exit ${status})"
               echo ""
               echo '```text'
-              grep -nE 'e: |error:|FAILURE:|What went wrong|Execution failed|Caused by:|FAILED|Unresolved|Exception' "$log" | tail -60 || true
+              grep -nE 'e: |error:|FAILURE:|What went wrong|Execution failed|Caused by:|FAILED|Unresolved|Exception|EXPOSED_|Kotlin compiler|Location:' "$log" | tail -60 || true
               echo '```'
               echo ""
               echo "<details><summary>Last 120 log lines</summary>"
